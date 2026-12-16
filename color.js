@@ -1,19 +1,19 @@
-/* ВАБерд: примерка цвета фасадов и акцент страницы. Без зависимостей. */
+/* ВАБерд: кухни на первом экране и акцент страницы. Без зависимостей. */
 (() => {
   'use strict';
 
-  const KEY = 'vb-color';
+  const KEY = 'vb-kuhnya';
   const WIPE_MS = 900;
   const WIPE_EASE = 'cubic-bezier(0.77, 0, 0.175, 1)';
 
   /* Акценты продублированы здесь, чтобы страницы без кухни красились без разметки образцов */
   const ACCENTS = {
-    'belyj': '#141414',
-    'olivkovyj': '#4F5A38',
-    'grafit': '#33363A',
-    'sinij': '#2F4766',
+    'oliva': '#4F5A38',
     'izumrud': '#1A5C4E',
-    'kashemir': '#6B5B48'
+    'belaya': '#6B5440',
+    'grafit': '#33363A',
+    'vitrina': '#6B5B48',
+    'klassika': '#141414'
   };
   const known = (id) => Object.prototype.hasOwnProperty.call(ACCENTS, id);
 

@@ -6,7 +6,7 @@
   const BASE = new URL('.', document.currentScript.src);
   const lead = $('#zayavka'), sent = $('#tak-pridet'), form = $('[data-order-form]'), dock = $('.dock');
   let want = null;   // кухня, похожую на которую хочет человек
-  let color = null;  // цвет, который человек выбрал сам
+  let color = null;  // кухня, которую человек открыл на первом экране
 
   /* «Показать ещё»: на виду 8 кухонь */
   const more = $('[data-goods-more]');
@@ -23,7 +23,7 @@
 
   document.addEventListener('fabric:change', (e) => {
     const d = e.detail;
-    if (d.user) color = { id: d.id, name: d.name.split(',')[0] };
+    if (d.user) color = { id: d.id, name: d.name };
   });
 
   /* ---------- форма ---------- */
@@ -85,7 +85,7 @@
     const kinds = $$('[name=kind]:checked', form).map((k) => k.value.toLowerCase());
     const name = form.elements.name.value.trim(), note = form.elements.comment.value.trim();
     const lines = [want ? `Хочу похожую: ${want.name}, на фото около ${want.price}` : kinds.length ? 'Нужно: ' + kinds.join(', ') : 'Мебель не указана'];
-    if (color) lines.push('Цвет фасадов: ' + color.name);
+    if (color) lines.push('Понравилась кухня: ' + color.name);
     if (day.value || part.value) lines.push(`Замер: ${day.value || 'день любой'}, ${part.value || 'время любое'} (пожелание)`);
     if (name) lines.push(name);
     lines.push(`${pretty(p)}. ${form.elements.way.value}`);
