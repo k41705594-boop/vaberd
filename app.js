@@ -5,6 +5,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const BASE = new URL('.', document.currentScript.src);
   const lead = $('#zayavka'), sent = $('#tak-pridet'), form = $('[data-order-form]'), dock = $('.dock');
+  let tried1 = null; // кухня из примерки по фото
   let want = null;   // кухня, похожую на которую хочет человек
   let color = null;  // кухня, которую человек открыл на первом экране
 
@@ -34,7 +35,7 @@
     if (want) {
       $('[data-want-img]').src = want.img;
       $('[data-want-name]').textContent = want.name;
-      $('[data-want-price]').textContent = 'на фото около ' + want.price;
+      $('[data-want-price]').textContent = want.price ? 'на фото около ' + want.price : 'Цену посчитаем после замера';
     }
     const c = $('[data-lead-color]');
     c.hidden = !color;
@@ -84,7 +85,7 @@
     if (!p) { phone.focus(); return; }
     const kinds = $$('[name=kind]:checked', form).map((k) => k.value.toLowerCase());
     const name = form.elements.name.value.trim(), note = form.elements.comment.value.trim();
-    const lines = [want ? `Хочу похожую: ${want.name}, на фото около ${want.price}` : kinds.length ? 'Нужно: ' + kinds.join(', ') : 'Мебель не указана'];
+    const lines = [want ? `Хочу похожую: ${want.name}` + (want.price ? `, на фото около ${want.price}` : ' (картинка приложена)') : kinds.length ? 'Нужно: ' + kinds.join(', ') : 'Мебель не указана'];
     if (color) lines.push('Понравилась кухня: ' + color.name);
     if (day.value || part.value) lines.push(`Замер: ${day.value || 'день любой'}, ${part.value || 'время любое'} (пожелание)`);
     if (name) lines.push(name);
@@ -108,6 +109,7 @@
       if (!lead.showModal) return;
       e.preventDefault();
       opener = a;
+      if (a.hasAttribute('data-try-want')) want = tried1;
       if (a.hasAttribute('data-want')) {
         const g = a.closest('.good');
         want = { name: g.dataset.name, price: g.dataset.price, img: $('img', g).src };
@@ -131,6 +133,91 @@
     back();
   });
   sent.addEventListener('close', back);
+
+  /* ---------- примерка кухни по фото ---------- */
+  const tryBox = $('[data-try]');
+  if (tryBox) {
+    const q = (n) => $(`[data-try-${n}]`, tryBox);
+    const stage = q('stage'), before = q('before'), after = q('after'), range = q('range'), line = q('line'), go = q('go'), wantBtn = q('want'), again = q('again'), msg = q('msg');
+    const DAY = new Date().toDateString(), KEY = 'vb-try', MAX = 3;
+    const used = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && v.d === DAY ? v.n : 0; } catch { return 0; } };
+    const spend = () => { try { localStorage.setItem(KEY, JSON.stringify({ d: DAY, n: used() + 1 })); } catch { /* без памяти считает сервер */ } };
+    const END = 'На сегодня примерки закончились. Оставьте заявку, нарисуем вашу кухню в 3D бесплатно.';
+    const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('is-err', !!bad); };
+    let shape = null, busy = false, url = '';
+    const cut = () => stage.style.setProperty('--cut', range.value + '%');
+    range.addEventListener('input', cut);
+    const clear = () => {
+      for (const el of [after, range, line, wantBtn]) el.hidden = true;
+      go.hidden = false;
+    };
+    const load = async (file) => {
+      if (!file || busy) return;
+      let bmp;
+      try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+      catch { say('Не получилось открыть фото. Попробуйте другое, в формате JPG или PNG.', true); return; }
+      const k = bmp.width / bmp.height;
+      let w = 1024, h = 1024;
+      if (k > 1.15) { shape = 'land'; h = 768; } else if (k < 0.87) { shape = 'port'; w = 768; } else shape = 'sq';
+      const z = Math.max(w / bmp.width, h / bmp.height);
+      before.width = w; before.height = h;
+      before.getContext('2d').drawImage(bmp, (w - bmp.width * z) / 2, (h - bmp.height * z) / 2, bmp.width * z, bmp.height * z);
+      bmp.close();
+      stage.style.aspectRatio = w + '/' + h;
+      stage.style.maxWidth = `calc(min(80svh, 680px) * ${w / h})`;
+      before.hidden = false;
+      q('pick').hidden = true;
+      again.hidden = false;
+      clear();
+      say('Фото загружено. Выберите кухню и нажмите «Показать мою кухню».');
+    };
+    for (const f of $$('[data-try-file]', tryBox)) f.addEventListener('change', async () => { await load(f.files[0]); f.value = ''; });
+    for (const l of $$('[name=look]', tryBox)) l.addEventListener('change', () => { if (!busy) go.hidden = false; });
+
+    go.addEventListener('click', async () => {
+      if (busy) return;
+      if (!shape) { say('Сначала загрузите фото своей кухни.', true); return; }
+      if (used() >= MAX) { say(END, true); return; }
+      const look = $('[name=look]:checked', tryBox);
+      busy = true;
+      go.setAttribute('aria-disabled', 'true');
+      clear();
+      stage.classList.add('is-busy');
+      say('Рисуем вашу кухню. Подождите немного.');
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 90000);
+      try {
+        /* Маленькая копия без данных о месте съёмки */
+        const c = document.createElement('canvas'), m = 504 / Math.max(before.width, before.height);
+        c.width = before.width * m; c.height = before.height * m;
+        const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(before, 0, 0, c.width, c.height);
+        const form = new FormData();
+        form.append('photo', await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9)), 'photo.jpg');
+        form.append('style', look.value);
+        form.append('shape', shape);
+        const res = await fetch(tryBox.dataset.api, { method: 'POST', body: form, signal: stop.signal });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'fail');
+        const blob = await res.blob();
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(blob);
+        after.src = url;
+        await after.decode();
+        spend();
+        tried1 = { name: `кухня с моего фото, ${look.dataset.name}`, price: '', img: url };
+        range.value = 0; cut();
+        for (const el of [after, range, line, wantBtn]) el.hidden = false;
+        go.hidden = true;
+        say('Готово. Потяните за кружок, чтобы сравнить с вашим фото.');
+      } catch (e) {
+        const out = e.message === 'you' || e.message === 'day';
+        say(out ? END : 'Не получилось. Попробуйте ещё раз или оставьте заявку.', true);
+      } finally {
+        clearTimeout(timer);
+        busy = false;
+        go.removeAttribute('aria-disabled');
+        stage.classList.remove('is-busy');
+      }
+    });
+  }
 
   /* ---------- окна ---------- */
   for (const d of $$('dialog')) {

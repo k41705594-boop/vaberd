@@ -70,6 +70,40 @@
     </fieldset>
   </div>
 </section>
+<section class="sec try" id="primerka" data-try data-api="https://vaberd-primerka.k48938542.workers.dev/" data-js><div class="wrap">
+  <h2>Примерьте новую кухню у&nbsp;себя дома</h2>
+  <p class="sec__lead">Загрузите фото своей кухни и&nbsp;выберите, какая нравится. Лучше снять её целиком и&nbsp;при свете.</p>
+  <div class="try__in">
+    <div class="try__left">
+      <div class="try__stage" data-try-stage>
+        <canvas class="try__img" data-try-before role="img" aria-label="Ваше фото" hidden></canvas>
+        <img class="try__img try__after" data-try-after alt="Так может выглядеть ваша новая кухня" hidden>
+        <span class="try__line" aria-hidden="true" hidden data-try-line></span>
+        <input class="try__range" type="range" min="0" max="100" value="0" aria-label="Сравнить: было и стало" hidden data-try-range>
+        <label class="btn try__pick" data-try-pick><input class="visually-hidden" type="file" accept="image/*" data-try-file><span>Загрузить фото</span></label>
+      </div>
+      <p class="try__msg" role="status" data-try-msg></p>
+    </div>
+    <div class="try__right">
+      <fieldset class="looks"><legend>Какую кухню примерить?</legend>
+        <div class="looks__in">
+          <label class="look"><input type="radio" name="look" value="oliva" data-name="дерево и оливковый" checked><img src="img/chip-oliva.webp" width="176" height="132" alt=""><span>Дерево и оливковый</span></label>
+          <label class="look"><input type="radio" name="look" value="izumrud" data-name="белая с изумрудным"><img src="img/chip-izumrud.webp" width="176" height="132" alt=""><span>Белая с изумрудным</span></label>
+          <label class="look"><input type="radio" name="look" value="belaya" data-name="белая с деревом"><img src="img/chip-belaya.webp" width="176" height="132" alt=""><span>Белая с деревом</span></label>
+          <label class="look"><input type="radio" name="look" value="grafit" data-name="графит и дерево"><img src="img/chip-grafit.webp" width="176" height="132" alt=""><span>Графит и дерево</span></label>
+          <label class="look"><input type="radio" name="look" value="vitrina" data-name="угловая с витриной"><img src="img/chip-vitrina.webp" width="176" height="132" alt=""><span>Угловая с витриной</span></label>
+          <label class="look"><input type="radio" name="look" value="klassika" data-name="белая классическая"><img src="img/chip-klassika.webp" width="176" height="132" alt=""><span>Белая классическая</span></label>
+        </div>
+      </fieldset>
+      <div class="try__act">
+        <button class="btn btn--main" type="button" data-try-go>Показать мою кухню</button>
+        <a class="btn btn--main" href="#kontakty" data-lead data-try-want hidden>Хочу такую</a>
+        <label class="btn" data-try-again hidden><input class="visually-hidden" type="file" accept="image/*" data-try-file><span>Другое фото</span></label>
+      </div>
+      <p class="try__note">Картинка примерная, её рисует программа. Точный проект сделаем после замера. Фото обработает зарубежный сервис Cloudflare, на&nbsp;сайте оно не&nbsp;сохраняется. Лучше без людей и&nbsp;документов в&nbsp;кадре.</p>
+    </div>
+  </div>
+</div></section>
 <section class="sec sec--mebel" id="mebel"><div class="wrap">
   <h2>Что делаем</h2>
   <ul class="cats">
